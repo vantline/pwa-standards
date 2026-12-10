@@ -1,0 +1,21 @@
+# Cloudflare の配信ヘッダー
+# 置き場所: public/_headers（vite のビルドで dist にそのままコピーされる）
+
+# Service Worker と入口のファイルは毎回確認させる（更新がすぐ届くように）
+# トップは / で開かれるので、/index.html と両方に付ける
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/registerSW.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+
+# ファイル名にハッシュが付くので長くキャッシュしてよい
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/workbox-*.js
+  Cache-Control: public, max-age=31536000, immutable

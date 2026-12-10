@@ -1,0 +1,43 @@
+<!--
+  保険のスクリプト（規約は sw-update/README.md）。
+  index.html の <head> の中、アプリの <script type="module"> より前に、<script> ごと貼る。
+
+  デプロイで古い版のファイルは Cloudflare から消える。古い index.html（キャッシュや開きっぱなしのタブ）が
+  消えた古い JS を読みに行って失敗したら、1回だけ読み込み直す。
+  pwa.ts の自動更新は本体の JS が動いて初めて働くため、本体が読めなかったときはここで拾う。
+  あとから読む JS（import() で分けたもの）が読めなかったとき（vite:preloadError）も同じように拾う。
+
+  読み込み直しを繰り返さないよう、sessionStorage に時刻の印を付け、30秒以内なら何もしない。
+  sessionStorage が使えないとき（プライベートブラウズの一部など）は、繰り返しを防げないので読み込み直さない。
+-->
+<script>
+  (function () {
+    var KEY = 'pwa.reloadedAt';
+    // 読み込み直すときは true を返す
+    function reloadOnce() {
+      try {
+        var last = Number(sessionStorage.getItem(KEY) || 0);
+        if (Date.now() - last < 30000) return false; // 読み込み直しを繰り返さない
+        sessionStorage.setItem(KEY, String(Date.now()));
+      } catch (_) {
+        return false;
+      }
+      location.reload();
+      return true;
+    }
+    // 本体の JS（/assets/ の下）が読めなかった。error は伝わってこないので、捕捉（第3引数 true）で拾う
+    window.addEventListener(
+      'error',
+      function (e) {
+        var t = e.target;
+        if (!t || t.tagName !== 'SCRIPT' || !/\/assets\//.test(t.src || '')) return;
+        reloadOnce();
+      },
+      true,
+    );
+    // あとから読む JS が読めなかった（Vite が出すイベント）。読み込み直さないときは、エラーをそのまま通す
+    window.addEventListener('vite:preloadError', function (e) {
+      if (reloadOnce()) e.preventDefault();
+    });
+  })();
+</script>
