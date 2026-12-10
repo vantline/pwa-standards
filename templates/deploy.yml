@@ -1,0 +1,29 @@
+# main に push したら、型チェック・テストを通してから Cloudflare Workers にデプロイする。
+# 中身は vantline/pwa-standards の再利用ワークフロー（標準は同リポジトリの STANDARD.md）。
+#
+# 置き場所: .github/workflows/deploy.yml
+# 事前に: GitHub の Settings → Environments → production に
+#   - Environment secrets: CLOUDFLARE_API_TOKEN、CLOUDFLARE_ACCOUNT_ID
+#   - Environment variables: ビルドに埋め込む値（VITE_ で始まるものなど）
+# DB の migration はここでは適用しない。本番 DB への反映は手で行い、push より先に済ませる。
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    uses: vantline/pwa-standards/.github/workflows/deploy-pwa.yml@v1
+    with:
+      package-manager: npm # pnpm のときは pnpm（版は package.json の packageManager）
+      # working-directory: apps/web  # package.json と wrangler.jsonc が直下にないとき
+      # required-vars: VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY  # 空ならビルドしない Variables
+    # 値は Environment production の secrets から使われる。ここには名前だけを渡す（Repository secrets は置かない）
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

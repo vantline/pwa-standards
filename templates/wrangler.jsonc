@@ -1,0 +1,16 @@
+// Cloudflare Workers の設定（静的アセットの配信のみ。Worker のスクリプト＝main は持たない）
+// デプロイは GitHub Actions（.github/workflows/deploy.yml）。手元からは npm run build のあと npx wrangler deploy
+// 置き場所: package.json と同じ場所
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // 公開 URL は https://<name>.vantline.workers.dev になる。公開したあとは変えない（STANDARD.md「2. URL」）
+  "name": "<アプリ名>",
+  // 作ったときの日付にする。上げるときは Cloudflare の変更点を確かめてから
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    // ビルドの出力先（vite の既定は ./dist）
+    "directory": "./dist",
+    // 画面の切り替えは #/ のハッシュなので、存在しないパスはトップ画面（index.html）を返す
+    "not_found_handling": "single-page-application"
+  }
+}
